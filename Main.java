@@ -279,89 +279,76 @@ public class Main {
             e.printStackTrace();
         }
 
-        // 10) Сериализация / Десериализация: Serializable и Externalizable
-        System.out.println("\n10) Serialization tests (Serializable & Externalizable)");
+        // 10) Сериализация / Десериализация
+        System.out.println("\n10) Serialization tests (Array-Externalizable, LinkedList-Serializable)");
         try {
-            // Создаём функцию ln(exp(x)) как композицию log(exp(x))
+            // Создаём функцию ln(exp(x))
             Function outerLog = new Log(Math.E);
             Function innerExp = new Exp();
-            Function lnOfExp = Functions.composition(outerLog, innerExp); // log(exp(x)) == x
+            Function lnOfExp = Functions.composition(outerLog, innerExp);
 
-            // Табулируем: по умолчанию TabulatedFunctions.tabulate возвращает ArrayTabulatedFunction
+            // Табулируем - получаем ArrayTabulatedFunction (Externalizable)
             TabulatedFunction arrayFunc = TabulatedFunctions.tabulate(lnOfExp, 0.0, 10.0, 11);
 
-            // Построим эквивалентную linked-list реализацию из точек arrayFunc
+            // Создаем LinkedListTabulatedFunction (Serializable) из точек arrayFunc
             int cnt = arrayFunc.getPointsCount();
             FunctionPoint[] pts = new FunctionPoint[cnt];
             for (int i = 0; i < cnt; i++) pts[i] = arrayFunc.getPoint(i);
             LinkedListTabulatedFunction linkedFunc = new LinkedListTabulatedFunction(pts);
 
-            // Сериализация ArrayTabulatedFunction (implements Serializable)
-            File serFile = new File("serializable.ser");
-            try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(serFile))) {
+            // Сериализация ArrayTabulatedFunction (Externalizable)
+            File extFile = new File("externalizable.ser");
+            try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(extFile))) {
                 oos.writeObject(arrayFunc);
-                System.out.println("Wrote ArrayTabulatedFunction to " + serFile.getAbsolutePath());
-            } catch (IOException e) {
-                System.err.println("IOException while writing serializable.ser: " + e.getMessage());
+                System.out.println("Wrote ArrayTabulatedFunction (Externalizable) to " + extFile.getAbsolutePath());
             }
 
             // Десериализация ArrayTabulatedFunction
-            TabulatedFunction arrayFromSer = null;
-            try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(serFile))) {
+            TabulatedFunction arrayFromExt = null;
+            try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(extFile))) {
                 Object obj = ois.readObject();
-                if (obj instanceof TabulatedFunction) arrayFromSer = (TabulatedFunction) obj;
-                System.out.println("Read ArrayTabulatedFunction from " + serFile.getAbsolutePath());
-            } catch (IOException | ClassNotFoundException e) {
-                System.err.println("Error reading serializable.ser: " + e.getMessage());
+                if (obj instanceof TabulatedFunction) arrayFromExt = (TabulatedFunction) obj;
+                System.out.println("Read ArrayTabulatedFunction from " + extFile.getAbsolutePath());
             }
 
-            // Сравнение исходной и десериализованной (x = 0..10 step 1)
-            if (arrayFromSer != null) {
+            // Сравнение Array исходной и десериализованной
+            if (arrayFromExt != null) {
                 System.out.println("Compare original ArrayTabulatedFunction vs deserialized (x = 0..10 step 1):");
                 for (int i = 0; i <= 10; i++) {
                     double x = i;
                     System.out.printf("x=%.0f  orig=%.6f  deser=%.6f%n",
-                            x, arrayFunc.getFunctionValue(x), arrayFromSer.getFunctionValue(x));
+                            x, arrayFunc.getFunctionValue(x), arrayFromExt.getFunctionValue(x));
                 }
-            } else {
-                System.err.println("arrayFromSer == null (deserialization failed).");
             }
 
-            //Сериализация LinkedListTabulatedFunction (implements Externalizable)
-            File extFile = new File("externalizable.ser");
-            try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(extFile))) {
-                oos.writeObject(linkedFunc); // Externalizable.writeExternal будет вызван
-                System.out.println("Wrote LinkedListTabulatedFunction to " + extFile.getAbsolutePath());
-            } catch (IOException e) {
-                System.err.println("IOException while writing externalizable.ser: " + e.getMessage());
+            // Сериализация LinkedListTabulatedFunction (Serializable)
+            File serFile = new File("serializable.ser");
+            try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(serFile))) {
+                oos.writeObject(linkedFunc);
+                System.out.println("Wrote LinkedListTabulatedFunction (Serializable) to " + serFile.getAbsolutePath());
             }
 
             // Десериализация LinkedListTabulatedFunction
-            TabulatedFunction linkedFromExt = null;
-            try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(extFile))) {
+            TabulatedFunction linkedFromSer = null;
+            try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(serFile))) {
                 Object obj = ois.readObject();
-                if (obj instanceof TabulatedFunction) linkedFromExt = (TabulatedFunction) obj;
-                System.out.println("Read LinkedListTabulatedFunction from " + extFile.getAbsolutePath());
-            } catch (IOException | ClassNotFoundException e) {
-                System.err.println("Error reading externalizable.ser: " + e.getMessage());
+                if (obj instanceof TabulatedFunction) linkedFromSer = (TabulatedFunction) obj;
+                System.out.println("Read LinkedListTabulatedFunction from " + serFile.getAbsolutePath());
             }
 
-            // Сравнение исходной linkedFunc и десериализованной (x = 0..10 step 1)
-            if (linkedFromExt != null) {
+            // Сравнение LinkedList исходной и десериализованной
+            if (linkedFromSer != null) {
                 System.out.println("Compare original LinkedListTabulatedFunction vs deserialized (x = 0..10 step 1):");
                 for (int i = 0; i <= 10; i++) {
                     double x = i;
                     System.out.printf("x=%.0f  orig=%.6f  deser=%.6f%n",
-                            x, linkedFunc.getFunctionValue(x), linkedFromExt.getFunctionValue(x));
+                            x, linkedFunc.getFunctionValue(x), linkedFromSer.getFunctionValue(x));
                 }
-            } else {
-                System.err.println("linkedFromExt == null (deserialization failed).");
             }
 
         } catch (Exception e) {
             System.err.println("Unexpected error during serialization tests: " + e.getMessage());
             e.printStackTrace();
         }
-
     }
 }
