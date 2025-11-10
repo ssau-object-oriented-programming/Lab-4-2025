@@ -2,7 +2,8 @@ package functions;
 
 import java.io.*;
 
-public class LinkedListTabulatedFunction implements TabulatedFunction, Externalizable {
+public class LinkedListTabulatedFunction implements TabulatedFunction, Serializable {
+    private static final long serialVersionUID = 1L;
     // Вложенный класс узла
     private static class FunctionNode implements Serializable {
         FunctionPoint point;     // точка функции
@@ -22,12 +23,6 @@ public class LinkedListTabulatedFunction implements TabulatedFunction, Externali
     private transient int lastAccessedIndex = -1;
 
     // Конструкторы
-
-    // ОБЯЗАТЕЛЬНЫЙ конструктор без параметров для Externalizable
-    public LinkedListTabulatedFunction() {
-        head.next = head.prev = head;
-        pointsCount = 0;
-    }
 
     // 1) по диапазону и количеству точек (равномерное распределение X)
     public LinkedListTabulatedFunction(double leftX, double rightX, int count) {
@@ -235,29 +230,5 @@ public class LinkedListTabulatedFunction implements TabulatedFunction, Externali
     @Override
     public void deletePoint(int index) { deleteNodeByIndex(index); }
 
-    // Реализация Externalizable
 
-    @Override
-    public void writeExternal(ObjectOutput out) throws IOException {
-        out.writeInt(pointsCount);
-        FunctionNode node = head.next;
-        for (int i = 0; i < pointsCount; i++) {
-            out.writeDouble(node.point.getX());
-            out.writeDouble(node.point.getY());
-            node = node.next;
-        }
-    }
-
-    @Override
-    public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
-        int count = in.readInt();
-        head.next = head.prev = head;
-        pointsCount = 0;
-
-        for (int i = 0; i < count; i++) {
-            double x = in.readDouble();
-            double y = in.readDouble();
-            addNodeToTail().point = new FunctionPoint(x, y);
-        }
-    }
 }
