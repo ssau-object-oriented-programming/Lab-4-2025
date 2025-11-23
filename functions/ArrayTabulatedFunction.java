@@ -136,7 +136,7 @@ public class ArrayTabulatedFunction implements TabulatedFunction, Externalizable
         {
             throw new FunctionPointIndexOutOfBoundsException("out-of-bounds");
         }
-        return points[index];
+        return new FunctionPoint(points[index]); 
     }
 
     public void setPoint(int index, FunctionPoint point) throws InappropriateFunctionPointException {
