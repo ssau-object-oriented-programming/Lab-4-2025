@@ -147,7 +147,7 @@ public LinkedListTabulatedFunction(double leftX, double rightX, int pointsCount)
 
     }
 
-FunctionNode getNodeByIndex(int index) {
+    private FunctionNode getNodeByIndex(int index) {
     if (index < 0 || index >= pointsCount) 
         throw new FunctionPointIndexOutOfBoundsException("Invalid index");
     
@@ -188,7 +188,7 @@ private FunctionNode addNodeToTail() {
         return newNode;
     }
 
-FunctionNode addNodeByIndex(int index)
+private FunctionNode addNodeByIndex(int index)
 {
     FunctionNode Node = getNodeByIndex(index);
     FunctionNode prevNode = Node.getPrev();
@@ -201,7 +201,7 @@ FunctionNode addNodeByIndex(int index)
     return newNode;
 }
 
-FunctionNode deleteNodeByIndex(int index)
+private FunctionNode deleteNodeByIndex(int index)
 {
     FunctionNode Node = getNodeByIndex(index);
     FunctionNode nextNode = Node.getNext();

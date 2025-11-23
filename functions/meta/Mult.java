@@ -23,7 +23,7 @@ public class Mult implements Function
     @Override
     public double getRightDomainBorder()
     {
-        return Math.min(a.getLeftDomainBorder(),b.getLeftDomainBorder());
+        return Math.min(a.getRightDomainBorder(),b.getRightDomainBorder());
     }
 
     @Override

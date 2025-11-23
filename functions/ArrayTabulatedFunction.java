@@ -1,12 +1,20 @@
+
 package functions;
+import java.io.*;
 
-import java.io.Serializable;
 
-public class ArrayTabulatedFunction implements TabulatedFunction, Serializable {
+public class ArrayTabulatedFunction implements TabulatedFunction, Externalizable  {
     
     private FunctionPoint points[];
     private int pointsCount;
     
+    
+    
+    public ArrayTabulatedFunction() {
+        points = new FunctionPoint[10]; // начальная емкость
+        pointsCount = 0;
+    }
+
     public ArrayTabulatedFunction(double leftX, double rightX, int pointsCount) {
         if(leftX >= rightX)
         {
@@ -24,6 +32,27 @@ public class ArrayTabulatedFunction implements TabulatedFunction, Serializable {
             points[i] = new FunctionPoint(leftX + i * step, 0);
         }
 
+    }
+    //Externalizable
+    @Override
+    public void writeExternal(ObjectOutput out) throws IOException {
+        out.writeInt(pointsCount);
+        for (int i = 0; i < pointsCount; i++) {
+            out.writeDouble(points[i].getX());
+            out.writeDouble(points[i].getY());
+        }
+    }
+
+    @Override
+    public void readExternal(ObjectInput in) throws IOException {
+        pointsCount = in.readInt();
+        points = new FunctionPoint[pointsCount];
+        
+        for (int i = 0; i < pointsCount; i++) {
+            double x = in.readDouble();
+            double y = in.readDouble();
+            points[i] = new FunctionPoint(x, y);
+        }
     }
 
     public ArrayTabulatedFunction(double leftX, double rightX, double[] values) {

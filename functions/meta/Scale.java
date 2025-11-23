@@ -11,17 +11,33 @@ public class Scale implements Function {
         this.kx=kx;
         this.ky=ky;
     }
-
-    @Override 
+  @Override 
     public double getLeftDomainBorder()
     {
-        return a.getLeftDomainBorder();
+        if (kx > 0) {
+            return a.getLeftDomainBorder() / kx;
+        } else if (kx < 0) {
+            return a.getRightDomainBorder() / kx;
+        } else {
+            return Double.NEGATIVE_INFINITY;
+        }
     }
 
     @Override
     public double getRightDomainBorder()
     {
-        return a.getRightDomainBorder();
+        if (kx > 0) 
+        {
+            return a.getRightDomainBorder() / kx;
+        } 
+        else if (kx < 0) 
+        {
+            return a.getLeftDomainBorder() / kx;
+        } 
+        else
+        {
+            return Double.POSITIVE_INFINITY;
+        }
     }
 
     @Override

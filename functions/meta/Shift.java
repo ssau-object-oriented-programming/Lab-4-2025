@@ -15,16 +15,16 @@ double plus_x, plus_y;
     }
 
 
-    @Override
+ @Override
     public double getLeftDomainBorder()
     {
-        return a.getLeftDomainBorder(); 
+        return a.getLeftDomainBorder() - plus_x; 
     }
 
     @Override
     public double getRightDomainBorder()
     {
-        return a.getRightDomainBorder();
+        return a.getRightDomainBorder() - plus_x;  
     }
 
     @Override

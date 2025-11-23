@@ -27,12 +27,12 @@ public class Main {
         System.out.println("\n");
 
         Exp exp = new Exp();
-        FileWriter fw = new FileWriter(new File("C:\\Users\\Deaisiq\\Lab-4-2025\\out1.txt"));
+        FileWriter fw = new FileWriter(new File("C:\\Users\\Deaisiq\\OneDrive\\Рабочий стол\\lababa\\Lab-4-2025\\out1.txt"));
         TabulatedFunction TabExp = TabulatedFunctions.tabulate(exp,0, 10, 11);
         TabulatedFunctions.writeTabulatedFunction(TabExp, fw);
         fw.close();
 
-        FileReader fr = new FileReader(new File("C:\\Users\\Deaisiq\\Lab-4-2025\\out1.txt"));
+        FileReader fr = new FileReader(new File("C:\\Users\\Deaisiq\\OneDrive\\Рабочий стол\\lababa\\Lab-4-2025\\out1.txt"));
         TabulatedFunction ReadTabExp = TabulatedFunctions.readTabulatedFunction(fr);
 
         System.out.println("Экспонента(символьный поток): ");
@@ -44,12 +44,12 @@ public class Main {
         System.out.println("\n");
 
         Log ln = new Log(Math.E);
-        DataOutputStream out = new DataOutputStream(new FileOutputStream("C:\\Users\\Deaisiq\\Lab-4-2025\\out2.txt"));
+        DataOutputStream out = new DataOutputStream(new FileOutputStream("C:\\Users\\Deaisiq\\OneDrive\\Рабочий стол\\lababa\\Lab-4-2025\\out2.txt"));
         TabulatedFunction TabLn = TabulatedFunctions.tabulate(ln,1, 10, 11);
         TabulatedFunctions.outputTabulatedFunction(TabLn, out);
         out.close();
 
-        DataInputStream in = new DataInputStream(new FileInputStream("C:\\Users\\Deaisiq\\Lab-4-2025\\out2.txt"));
+        DataInputStream in = new DataInputStream(new FileInputStream("C:\\Users\\Deaisiq\\OneDrive\\Рабочий стол\\lababa\\Lab-4-2025\\out2.txt"));
         TabulatedFunction ReadTabLn = TabulatedFunctions.inputTabulatedFunction(in);
 
       System.out.println("Логарифм(байтовый поток): ");
@@ -63,12 +63,12 @@ for(int i = 0; i < TabLn.getPointsCount(); ++i) {
         System.out.println("\n");
 
         Function LE = Functions.composition(new Log(Math.E), new Exp());
-        TabulatedFunction LogExp = TabulatedFunctions.tabulate(LE, 1, 10, 11);
-        ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("C:\\Users\\Deaisiq\\Lab-4-2025\\out3.txt"));
+        TabulatedFunction LogExp = TabulatedFunctions.tabulate(LE, 0, 10, 11);
+        ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("C:\\Users\\Deaisiq\\OneDrive\\Рабочий стол\\lababa\\Lab-4-2025\\out3.txt"));
         oos.writeObject(LogExp);
         oos.close();
 
-        ObjectInputStream ois = new ObjectInputStream(new FileInputStream("C:\\Users\\Deaisiq\\Lab-4-2025\\out3.txt"));
+        ObjectInputStream ois = new ObjectInputStream(new FileInputStream("C:\\Users\\Deaisiq\\OneDrive\\Рабочий стол\\lababa\\Lab-4-2025\\out3.txt"));
         TabulatedFunction SerLogExp = (TabulatedFunction)ois.readObject();
         ois.close();
 
