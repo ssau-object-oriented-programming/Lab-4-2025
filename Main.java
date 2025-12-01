@@ -7,7 +7,7 @@ public class Main {
     public static void main(String[] args) {
 
         TabulatedFunction f = new ArrayTabulatedFunction(0, 4, new double[]{0, 1, 4, 9, 16});
-        //TabulatedFunction f = new LinkedListTabulatedFunction(0, 4, new double[]{0, 1, 4, 9, 16});
+       // TabulatedFunction f = new LinkedListTabulatedFunction(0, 4, new double[]{0, 1, 4, 9, 16});
 
         System.out.println("Исходная табулированная функция:");
         for (int i = 0; i < f.getPointsCount(); i++) {
@@ -127,24 +127,39 @@ public class Main {
                     log.getFunctionValue(x), logTabFromFile.getFunctionValue(x));
         }
 
-        System.out.println("\nСериализация табулированной функции");
 
-        try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("func.bin"))) {
-            out.writeObject(f);
-            System.out.println("Функция сериализована.");
-        } catch (IOException e) { e.printStackTrace(); }
+        System.out.println("\nТабулирование ln(exp(x)) на отрезке [0;10] с 11 точками");
 
-        TabulatedFunction f2 = null;
+        Function ln = new Log(Math.E);
+        Function expFunc = new Exp();
+        Function lnOfExp = new Composition(ln, expFunc);
 
-        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream("func.bin"))) {
-            f2 = (TabulatedFunction) in.readObject();
-            System.out.println("Функция десериализована.");
-        } catch (IOException | ClassNotFoundException e) { e.printStackTrace(); }
+        TabulatedFunction lnExpTab = TabulatedFunctions.tabulate(lnOfExp, 0, 10, 11);
 
-        System.out.println("\nПроверка десериализованной функции:");
-        for (int x = 0; x <= 10; x++) {
-            System.out.println("f2(" + x + ") = " + f2.getFunctionValue(x));
+        String lnExpFile = "ln_exp.bin";
+        try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(lnExpFile))) {
+            out.writeObject(lnExpTab);
+            System.out.println("ln(exp(x)) успешно сериализована в файл: " + lnExpFile);
+        } catch (IOException e) {
+            e.printStackTrace();
         }
+
+        TabulatedFunction lnExpTabFromFile = null;
+        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(lnExpFile))) {
+            lnExpTabFromFile = (TabulatedFunction) in.readObject();
+            System.out.println("ln(exp(x)) успешно десериализована из файла: " + lnExpFile);
+        } catch (IOException | ClassNotFoundException e) {
+            e.printStackTrace();
+        }
+
+        System.out.println("\nx | ln(exp(x)) табл. | ln(exp(x)) из файла");
+        for (int x = 0; x <= 10; x++) {
+            System.out.printf("%d | %.4f | %.4f%n",
+                    x,
+                    lnExpTab.getFunctionValue(x),
+                    lnExpTabFromFile.getFunctionValue(x));
+        }
+
 
         System.out.println("\nРабота программы завершена.");
     }
