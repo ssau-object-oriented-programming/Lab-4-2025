@@ -33,7 +33,6 @@ public class LinkedListTabulatedFunction implements TabulatedFunction, Externali
         initEmptyList();
     }
 
-
     public LinkedListTabulatedFunction(double leftX,
                                        double rightX,
                                        int pointsCount) {
@@ -77,7 +76,8 @@ public class LinkedListTabulatedFunction implements TabulatedFunction, Externali
 
         for (int i = 1; i < sourcePoints.length; i++) {
             if (sourcePoints[i - 1].getX() >= sourcePoints[i].getX()) {
-                throw new IllegalArgumentException("Точки должны быть упорядочены по возрастанию x");
+                throw new IllegalArgumentException(
+                        "Точки должны быть упорядочены по возрастанию x");
             }
         }
 
@@ -92,7 +92,6 @@ public class LinkedListTabulatedFunction implements TabulatedFunction, Externali
     public int getPointsCount() {
         return pointsCount;
     }
-
 
     private FunctionNode getNodeByIndex(int index) {
         if (index < 0 || index >= pointsCount) {
@@ -164,7 +163,6 @@ public class LinkedListTabulatedFunction implements TabulatedFunction, Externali
         return node;
     }
 
-
     public double getLeftDomainBorder() {
         return head.next.point.getX();
     }
@@ -178,16 +176,19 @@ public class LinkedListTabulatedFunction implements TabulatedFunction, Externali
             return Double.NaN;
         }
 
+        final double EPS = 1e-9;
+
         FunctionNode current = head.next;
         while (current != head) {
-            if (current.point.getX() == x) {
+            if (Math.abs(current.point.getX() - x) < EPS) {
                 return current.point.getY();
             }
             current = current.next;
         }
 
         current = head.next;
-        while (current.next != head && !(current.point.getX() < x && x < current.next.point.getX())) {
+        while (current.next != head &&
+                !(current.point.getX() < x && x < current.next.point.getX())) {
             current = current.next;
         }
 
@@ -219,14 +220,16 @@ public class LinkedListTabulatedFunction implements TabulatedFunction, Externali
         if (index > 0) {
             double leftX = getNodeByIndex(index - 1).point.getX();
             if (newX <= leftX) {
-                throw new InappropriateFunctionPointException("x новой точки выходит за левый интервал");
+                throw new InappropriateFunctionPointException(
+                        "x новой точки выходит за левый интервал");
             }
         }
 
         if (index < pointsCount - 1) {
             double rightX = getNodeByIndex(index + 1).point.getX();
             if (newX >= rightX) {
-                throw new InappropriateFunctionPointException("x новой точки выходит за правый интервал");
+                throw new InappropriateFunctionPointException(
+                        "x новой точки выходит за правый интервал");
             }
         }
 
@@ -244,14 +247,16 @@ public class LinkedListTabulatedFunction implements TabulatedFunction, Externali
         if (index > 0) {
             double leftX = getNodeByIndex(index - 1).point.getX();
             if (x <= leftX) {
-                throw new InappropriateFunctionPointException("x новой точки выходит за левый интервал");
+                throw new InappropriateFunctionPointException(
+                        "x новой точки выходит за левый интервал");
             }
         }
 
         if (index < pointsCount - 1) {
             double rightX = getNodeByIndex(index + 1).point.getX();
             if (x >= rightX) {
-                throw new InappropriateFunctionPointException("x новой точки выходит за правый интервал");
+                throw new InappropriateFunctionPointException(
+                        "x новой точки выходит за правый интервал");
             }
         }
 
@@ -277,11 +282,13 @@ public class LinkedListTabulatedFunction implements TabulatedFunction, Externali
 
     public void addPoint(FunctionPoint point) throws InappropriateFunctionPointException {
         double x = point.getX();
+        final double EPS = 1e-9;
 
         FunctionNode current = head.next;
         while (current != head) {
-            if (current.point.getX() == x) {
-                throw new InappropriateFunctionPointException("Точка с таким x уже существует: " + x);
+            if (Math.abs(current.point.getX() - x) < EPS) {
+                throw new InappropriateFunctionPointException(
+                        "Точка с таким x уже существует: " + x);
             }
             current = current.next;
         }

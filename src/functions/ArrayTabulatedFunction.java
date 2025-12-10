@@ -2,8 +2,7 @@ package functions;
 
 import java.io.Serializable;
 
-
-public class ArrayTabulatedFunction implements TabulatedFunction, Serializable  {
+public class ArrayTabulatedFunction implements TabulatedFunction, Serializable {
 
     private static final long serialVersionUID = 1L;
 
@@ -80,8 +79,10 @@ public class ArrayTabulatedFunction implements TabulatedFunction, Serializable  
             return Double.NaN;
         }
 
+        final double EPS = 1e-9;
+
         for (int i = 0; i < pointsCount; i++) {
-            if (points[i].getX() == x) {
+            if (Math.abs(points[i].getX() - x) < EPS) {
                 return points[i].getY();
             }
         }
@@ -105,7 +106,8 @@ public class ArrayTabulatedFunction implements TabulatedFunction, Serializable  
 
     private void checkIndex(int index) {
         if (index < 0 || index >= pointsCount) {
-            throw new FunctionPointIndexOutOfBoundsException("Индекс точки вне диапазона: " + index);
+            throw new FunctionPointIndexOutOfBoundsException(
+                    "Индекс точки вне диапазона: " + index);
         }
     }
 
@@ -122,14 +124,16 @@ public class ArrayTabulatedFunction implements TabulatedFunction, Serializable  
         if (index > 0) {
             double leftX = points[index - 1].getX();
             if (newX <= leftX) {
-                throw new InappropriateFunctionPointException("x новой точки выходит за левый интервал");
+                throw new InappropriateFunctionPointException(
+                        "x новой точки выходит за левый интервал");
             }
         }
 
         if (index < pointsCount - 1) {
             double rightX = points[index + 1].getX();
             if (newX >= rightX) {
-                throw new InappropriateFunctionPointException("x новой точки выходит за правый интервал");
+                throw new InappropriateFunctionPointException(
+                        "x новой точки выходит за правый интервал");
             }
         }
 
@@ -147,14 +151,16 @@ public class ArrayTabulatedFunction implements TabulatedFunction, Serializable  
         if (index > 0) {
             double leftX = points[index - 1].getX();
             if (x <= leftX) {
-                throw new InappropriateFunctionPointException("x новой точки выходит за левый интервал");
+                throw new InappropriateFunctionPointException(
+                        "x новой точки выходит за левый интервал");
             }
         }
 
         if (index < pointsCount - 1) {
             double rightX = points[index + 1].getX();
             if (x >= rightX) {
-                throw new InappropriateFunctionPointException("x новой точки выходит за правый интервал");
+                throw new InappropriateFunctionPointException(
+                        "x новой точки выходит за правый интервал");
             }
         }
 
@@ -192,10 +198,12 @@ public class ArrayTabulatedFunction implements TabulatedFunction, Serializable  
 
     public void addPoint(FunctionPoint point) throws InappropriateFunctionPointException {
         double x = point.getX();
+        final double EPS = 1e-9;
 
         for (int i = 0; i < pointsCount; i++) {
-            if (points[i].getX() == x) {
-                throw new InappropriateFunctionPointException("Точка с таким x уже существует: " + x);
+            if (Math.abs(points[i].getX() - x) < EPS) {
+                throw new InappropriateFunctionPointException(
+                        "Точка с таким x уже существует: " + x);
             }
         }
 
