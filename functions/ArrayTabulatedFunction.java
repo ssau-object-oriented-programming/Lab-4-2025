@@ -20,7 +20,7 @@ public class ArrayTabulatedFunction implements TabulatedFunction, Externalizable
 
     public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
         int count = in.readInt();
-        points = new FunctionPoint[count + 3];
+        points = new FunctionPoint[Math.max(count + 3, 10)]; // Минимальный размер
         pointsCount = count;
         for (int i = 0; i < count; i++) {
             double x = in.readDouble();

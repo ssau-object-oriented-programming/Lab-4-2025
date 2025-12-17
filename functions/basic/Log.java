@@ -5,29 +5,25 @@ import functions.Function;
 public class Log implements Function {
     private double base;
 
-    public Log(double base){
-        if (base <= 0 || Math.abs(base - 1.0) < 1e-10){
+    public Log(double base) {
+        if (base <= 0 || Math.abs(base - 1) < 1e-10) {
             throw new IllegalArgumentException("Основание логарифма должно быть положительным и не равным 1");
         }
         this.base = base;
     }
 
-    public double getFunctionValue(double x){
-        if (x <= 0){
-            return Double.NaN;
-        }
-        return Math.log(x) / Math.log(base);
-    }
-
-    public double getLeftDomainBorder(){
+    public double getLeftDomainBorder() {
         return 0;
     }
 
-    public double getRightDomainBorder(){
+    public double getRightDomainBorder() {
         return Double.POSITIVE_INFINITY;
     }
 
-    public double getBase(){
-        return base;
+    public double getFunctionValue(double x) {
+        if (x <= 0) {
+            return Double.NaN;
+        }
+        return Math.log(x) / Math.log(base);
     }
 }

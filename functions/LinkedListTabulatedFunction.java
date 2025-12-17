@@ -261,7 +261,7 @@ public class LinkedListTabulatedFunction implements TabulatedFunction, Serializa
         if (index < 0 || index >= pointcount) {
             throw new FunctionPointIndexOutOfBoundsException("Индекс выходит за границы");
         }
-        return getNodeByIndex(index).getPoint().getX(); // Возвращаем x точки
+        return getNodeByIndex(index).getPoint().getX(); // В    озвращаем x точки
     }
 
     public void setPointX(int index, double x) throws InappropriateFunctionPointException {
@@ -310,5 +310,50 @@ public class LinkedListTabulatedFunction implements TabulatedFunction, Serializa
         }
 
         addNodeByIndex(insertIndex, new FunctionPoint(point));
+    }
+
+    // Добавляем методы для корректной сериализации
+    private void writeObject(ObjectOutputStream out) throws IOException {
+        out.defaultWriteObject(); // Сериализуем стандартные поля
+
+        // Дополнительно записываем данные для надежности
+        out.writeInt(pointcount);
+        FunctionNode current = head.getNext();
+        while (current != head) {
+            out.writeDouble(current.getPoint().getX());
+            out.writeDouble(current.getPoint().getY());
+            current = current.getNext();
+        }
+    }
+
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+        in.defaultReadObject(); // Десериализуем стандартные поля
+
+        // Проверяем целостность структуры
+        if (head == null) {
+            head = new FunctionNode(null);
+            head.setPrev(head);
+            head.setNext(head);
+        }
+
+        // Восстанавливаем точки из дополнительных данных
+        try {
+            int count = in.readInt();
+            if (count > 0) {
+                // Создаем новый список с правильной структурой
+                head = new FunctionNode(null);
+                head.setPrev(head);
+                head.setNext(head);
+                pointcount = 0;
+
+                for (int i = 0; i < count; i++) {
+                    double x = in.readDouble();
+                    double y = in.readDouble();
+                    addNodeToTail(new FunctionPoint(x, y));
+                }
+            }
+        } catch (EOFException e) {
+            // Если нет дополнительных данных, используем десериализованный объект как есть
+        }
     }
 }

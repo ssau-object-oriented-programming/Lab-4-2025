@@ -92,7 +92,8 @@ public class Main {
                 double x = tabulatedExp.getPointX(i);
                 double original = tabulatedExp.getPointY(i);
                 double fromFile = readExp.getPointY(i);
-                System.out.printf("x=%.1f: исходная=%.6f, из файла=%.6f, совпадают=%b\n", x, original, fromFile, Math.abs(original - fromFile) < 1e-10);
+                System.out.printf("x=%.1f: исходная=%.6f, из файла=%.6f, совпадают=%b\n",
+                        x, original, fromFile, Math.abs(original - fromFile) < 1e-10);
             }
 
             System.out.println("\n5. Логарифм и текстовый файл:");
@@ -114,15 +115,20 @@ public class Main {
                 double x = tabulatedLog.getPointX(i);
                 double original = tabulatedLog.getPointY(i);
                 double fromFile = readLog.getPointY(i);
-                System.out.printf("x=%.1f: исходный=%.6f, из файла=%.6f, совпадают=%b\n", x, original, fromFile, Math.abs(original - fromFile) < 1e-10);
+                System.out.printf("x=%.1f: исходный=%.6f, из файла=%.6f, совпадают=%b\n",
+                        x, original, fromFile, Math.abs(original - fromFile) < 1e-10);
             }
 
-            System.out.println("\n  Сериализация:");
+            System.out.println("\n6. Сериализация:");
 
-            // Создаем композицию ln(exp(x)) = x
-            Function composition = Functions.composition(new Exp(), new Log(Math.E));
+            Function composition = Functions.composition(new Log(Math.E), new Exp());
 
-            System.out.println("\nСериализация");
+            System.out.println("\nПроверка композиции ln(exp(x)):");
+            for (double x = 0; x <= 2; x += 0.5) {
+                System.out.printf("ln(exp(%.1f)) = %.6f\n", x, composition.getFunctionValue(x));
+            }
+
+            System.out.println("\n6.1. Сериализация LinkedListTabulatedFunction (Serializable):");
             LinkedListTabulatedFunction linkedListFunction = new LinkedListTabulatedFunction(0, 10, 11);
             for (int i = 0; i < linkedListFunction.getPointsCount(); i++) {
                 double x = linkedListFunction.getPointX(i);
@@ -134,9 +140,10 @@ public class Main {
                 System.out.printf("x=%.1f: %.6f\n", x, linkedListFunction.getFunctionValue(x));
             }
 
+            // Сериализация Serializable
             try (FileOutputStream fos = new FileOutputStream("serializable.ser");
                  ObjectOutputStream oos = new ObjectOutputStream(fos)) {
-                oos.writeObject(linkedListFunction);
+                oos.writeObject(linkedListFunction); // Автоматически вызовет writeObject
                 System.out.println("LinkedListTabulatedFunction сериализована в serializable.ser");
             }
 
@@ -144,7 +151,7 @@ public class Main {
             LinkedListTabulatedFunction deserializedLinkedList;
             try (FileInputStream fis = new FileInputStream("serializable.ser");
                  ObjectInputStream ois = new ObjectInputStream(fis)) {
-                deserializedLinkedList = (LinkedListTabulatedFunction) ois.readObject();
+                deserializedLinkedList = (LinkedListTabulatedFunction) ois.readObject(); // Автоматически вызовет readObject
                 System.out.println("Функция десериализована из serializable.ser");
             }
 
@@ -157,7 +164,7 @@ public class Main {
                         x, original, deserialized, matches);
             }
 
-            System.out.println("\nЭкстернализация");
+            System.out.println("\n6.2. Сериализация ArrayTabulatedFunction (Externalizable):");
 
             // Создаем ArrayTabulatedFunction для Externalizable
             ArrayTabulatedFunction arrayFunction = new ArrayTabulatedFunction(0, 10, 11);
@@ -171,17 +178,20 @@ public class Main {
                 System.out.printf("x=%.1f: %.6f\n", x, arrayFunction.getFunctionValue(x));
             }
 
+            // Сериализация Externalizable
             try (FileOutputStream fos = new FileOutputStream("externalizable.ser");
                  ObjectOutputStream oos = new ObjectOutputStream(fos)) {
-                arrayFunction.writeExternal(oos);
+                // Метод writeObject автоматически вызовет writeExternal
+                oos.writeObject(arrayFunction);
                 System.out.println("ArrayTabulatedFunction сериализована в externalizable.ser");
             }
 
             // Десериализация Externalizable
-            ArrayTabulatedFunction deserializedExternalizable = new ArrayTabulatedFunction();
+            ArrayTabulatedFunction deserializedExternalizable;
             try (FileInputStream fis = new FileInputStream("externalizable.ser");
                  ObjectInputStream ois = new ObjectInputStream(fis)) {
-                deserializedExternalizable.readExternal(ois);
+                // Метод readObject автоматически вызовет readExternal
+                deserializedExternalizable = (ArrayTabulatedFunction) ois.readObject();
                 System.out.println("Функция десериализована из externalizable.ser");
             }
 
@@ -189,17 +199,50 @@ public class Main {
             for (double x = 0; x <= 10; x += 1) {
                 double original = arrayFunction.getFunctionValue(x);
                 double deserialized = deserializedExternalizable.getFunctionValue(x);
-                boolean matches = Math.abs(original - deserialized) < 1e-10;
+
+                // Особый случай для сравнения значений
+                boolean matches;
+                if (Double.isNaN(original) && Double.isNaN(deserialized)) {
+                    matches = true;
+                } else {
+                    matches = Math.abs(original - deserialized) < 1e-10;
+                }
+
                 System.out.printf("x=%.1f: исходная=%.6f, восстановленная=%.6f, совпадают=%b\n",
                         x, original, deserialized, matches);
             }
 
-            System.out.println("\n--- Анализ размеров файлов ---");
+            System.out.println("\n7. Анализ размеров файлов:");
             File serializableFile = new File("serializable.ser");
             File externalizableFile = new File("externalizable.ser");
 
             System.out.println("Размер файла Serializable (LinkedList): " + serializableFile.length() + " байт");
             System.out.println("Размер файла Externalizable (Array): " + externalizableFile.length() + " байт");
+
+            System.out.println("\n8. Дополнительные тесты исключений:");
+
+            try {
+                System.out.println("\n8.1. Попытка создания функции с некорректными границами:");
+                new ArrayTabulatedFunction(10, 5, 5);
+            } catch (IllegalArgumentException e) {
+                System.out.println("Поймано исключение: " + e.getMessage());
+            }
+
+            try {
+                System.out.println("\n8.2. Попытка установки некорректной точки:");
+                arrayFunction.setPointX(2, 10); // Нарушит порядок точек
+            } catch (InappropriateFunctionPointException e) {
+                System.out.println("Поймано исключение: " + e.getMessage());
+            }
+
+            try {
+                System.out.println("\n8.3. Попытка добавить точку с существующим X:");
+                arrayFunction.addPoint(new FunctionPoint(5.0, 100));
+            } catch (InappropriateFunctionPointException e) {
+                System.out.println("Поймано исключение: " + e.getMessage());
+            }
+
+            System.out.println("\n=== Тест завершен успешно ===");
 
         } catch (Exception e) {
             System.out.println("Произошла ошибка: " + e.getMessage());
