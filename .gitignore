@@ -1,0 +1,27 @@
+# ===== IntelliJ IDEA =====
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# ===== Java =====
+*.class
+*.log
+
+# ===== Build directories =====
+out/
+target/
+bin/
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== Generated files =====
+*.ser
+*.txt
+*.bin
+
+# ===== Temporary =====
+*.tmp
+*.bak
