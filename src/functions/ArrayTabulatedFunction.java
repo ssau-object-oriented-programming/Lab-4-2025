@@ -7,7 +7,7 @@ import java.io.*;
  * Функция задаётся таблицей точек, упорядоченных по координате X.
  * Для создания точек используется класс FunctionPoint
  */
-public class ArrayTabulatedFunction implements TabulatedFunction, Serializable, Externalizable {
+public class ArrayTabulatedFunction implements TabulatedFunction, Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -197,30 +197,6 @@ public class ArrayTabulatedFunction implements TabulatedFunction, Serializable, 
             }
         }
         size++;
-    }
-
-    // ────────────────────────────
-    // Методы для сериализации
-    // ────────────────────────────
-
-    @Override
-    public void writeExternal(ObjectOutput out) throws IOException {
-        out.writeInt(size);
-        for (int i = 0; i < size; i++) {
-            out.writeDouble(points[i].getX());
-            out.writeDouble(points[i].getY());
-        }
-    }
-
-    @Override
-    public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
-        size = in.readInt();
-        points = new FunctionPoint[size];
-        for (int i = 0; i < size; i++) {
-            double x = in.readDouble();
-            double y = in.readDouble();
-            points[i] = new FunctionPoint(x, y);
-        }
     }
 
     // ────────────────────────────

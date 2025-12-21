@@ -6,10 +6,7 @@ import java.io.*;
  * Класс для работы с табулированными функциями одной переменной,
  * использующий двусвязный циклический связный список для хранения точек.
  */
-public class LinkedListTabulatedFunction implements TabulatedFunction, Serializable, Externalizable {
-
-    @Serial
-    private static final long serialVersionUID = 1L;
+public class LinkedListTabulatedFunction implements TabulatedFunction, Externalizable {
 
     /**
      * Узел двусвязного циклического списка.
@@ -237,18 +234,24 @@ public class LinkedListTabulatedFunction implements TabulatedFunction, Serializa
     }
 
     @Override
-    public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
-        size = in.readInt();
+    public void readExternal(ObjectInput in)
+            throws IOException {
 
-        for (int i = 0; i < size; i++) {
+        head.next = head;
+        head.prev = head;
+        size = 0;
+        lastAccessedNode = head;
+        lastAccessedNodeIndex = -1;
+
+        int pointsCount = in.readInt();
+
+        for (int i = 0; i < pointsCount; i++) {
             double x = in.readDouble();
             double y = in.readDouble();
             addNodeToTail().data = new FunctionPoint(x, y);
         }
-
-        lastAccessedNode = head.next;
-        lastAccessedNodeIndex = 0;
     }
+
 
     // ────────────────────────────
     // Вспомогательные методы

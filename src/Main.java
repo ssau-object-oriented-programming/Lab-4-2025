@@ -84,44 +84,65 @@ public class Main {
             e.printStackTrace();
         }
 
-        // Переходим к Заданию 9 (Сериализация)
-
-        System.out.println("\n--- Задание 9: Сериализация объектов ---");
+        // ЗАДАНИЕ 9. СЕРИАЛИЗАЦИЯ
 
         try {
-            // Сериализация с использованием Serializable
-            TabulatedFunction lnTabSerializable = TabulatedFunctions.tabulate(ln, 0, 10, 11);
-            try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("lnSerializable.ser"))) {
-                out.writeObject(lnTabSerializable);
+            // Композиция ln(e^x)
+            Function composition = Functions.composition(new Log(Math.E), new Exp());
+
+            TabulatedFunction tabulated =
+                    TabulatedFunctions.tabulate(composition, 0, 10, 11);
+
+            // Serializable (ArrayTabulatedFunction)
+            ObjectOutputStream oosSerializable =
+                    new ObjectOutputStream(new FileOutputStream("serializable.bin"));
+            oosSerializable.writeObject(tabulated);
+            oosSerializable.close();
+
+            ObjectInputStream oisSerializable =
+                    new ObjectInputStream(new FileInputStream("serializable.bin"));
+            TabulatedFunction restoredSerializable =
+                    (TabulatedFunction) oisSerializable.readObject();
+            oisSerializable.close();
+
+            System.out.println("\n\nSerializable:");
+            for (double x = 0; x <= 10; x += 1) {
+                System.out.printf("x=%.0f | original=%.6f | restored=%.6f%n", x, tabulated.getFunctionValue(x), restoredSerializable.getFunctionValue(x));
             }
 
-            // Десериализация с использованием Serializable
-            try (ObjectInputStream in = new ObjectInputStream(new FileInputStream("lnSerializable.ser"))) {
-                TabulatedFunction lnDeserialized = (TabulatedFunction) in.readObject();
-                System.out.println("\nLn из файла (Serializable):");
-                for (int i = 0; i <= 10; i++) {
-                    double x = i;
-                    System.out.printf("x=%.1f ln=%.4f lnDeserialized=%.4f%n", x, ln.getFunctionValue(x), lnDeserialized.getFunctionValue(x));
-                }
+            System.out.println();
+
+            // Externalizable (LinkedListTabulatedFunction)
+
+            FunctionPoint[] points = new FunctionPoint[tabulated.getPointsCount()];
+            for (int i = 0; i < tabulated.getPointsCount(); i++) {
+                points[i] = tabulated.getPoint(i);
             }
 
-            // Сериализация с использованием Externalizable
-            try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("lnExternalizable.ser"))) {
-                out.writeObject(lnTabSerializable);
+            TabulatedFunction listTabulated =
+                    new LinkedListTabulatedFunction(points);
+
+            ObjectOutputStream oosExternalizable =
+                    new ObjectOutputStream(new FileOutputStream("externalizable.bin"));
+            oosExternalizable.writeObject(listTabulated);
+            oosExternalizable.close();
+
+            ObjectInputStream oisExternalizable =
+                    new ObjectInputStream(new FileInputStream("externalizable.bin"));
+            TabulatedFunction restoredExternalizable =
+                    (TabulatedFunction) oisExternalizable.readObject();
+            oisExternalizable.close();
+
+            System.out.println("Externalizable:");
+            for (double x = 0; x <= 10; x += 1) {
+                System.out.printf(
+                        "x=%.0f | original=%.6f | restored=%.6f%n", x, tabulated.getFunctionValue(x), restoredExternalizable.getFunctionValue(x));
             }
 
-            // Десериализация с использованием Externalizable
-            try (ObjectInputStream in = new ObjectInputStream(new FileInputStream("lnExternalizable.ser"))) {
-                TabulatedFunction lnDeserialized = (TabulatedFunction) in.readObject();
-                System.out.println("\nLn из файла (Externalizable):");
-                for (int i = 0; i <= 10; i++) {
-                    double x = i;
-                    System.out.printf("x=%.1f ln=%.4f lnDeserialized=%.4f%n", x, ln.getFunctionValue(x), lnDeserialized.getFunctionValue(x));
-                }
-            }
 
         } catch (IOException | ClassNotFoundException e) {
             e.printStackTrace();
         }
+
     }
 }

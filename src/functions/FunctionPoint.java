@@ -1,4 +1,5 @@
 package functions;
+import java.io.Serializable;
 
 /**
  * Класс, представляющий точку на плоскости с координатами (x, y).
@@ -8,7 +9,7 @@ package functions;
  * @version 1.0
  * @see TabulatedFunction
  */
-public class FunctionPoint {
+public class FunctionPoint implements Serializable {
     private double x, y;
 
     /**
